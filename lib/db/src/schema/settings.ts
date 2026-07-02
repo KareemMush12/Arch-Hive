@@ -29,6 +29,7 @@ export const settingsTable = pgTable("settings", {
   philosophyAr: text("philosophy_ar"),
   philosophyEn: text("philosophy_en"),
   profileImageUrl: text("profile_image_url"),
+  defaultLanguage: text("default_language").notNull().default("en"),
 });
 
 export const insertSettingsSchema = createInsertSchema(settingsTable).omit({ id: true });

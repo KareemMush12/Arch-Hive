@@ -779,6 +779,8 @@ components:
           type: ["string", "null"]
         whatsapp:
           type: ["string", "null"]
+        behance:
+          type: ["string", "null"]
 
     SiteSettings:
       type: object
@@ -804,6 +806,7 @@ components:
         - projectsCount
         - yearsExperience
         - clientsCount
+        - defaultLanguage
       properties:
         id:
           type: integer
@@ -913,6 +916,9 @@ components:
           type: ["string", "null"]
         profileImageUrl:
           type: ["string", "null"]
+        defaultLanguage:
+          type: string
+          enum: [en, ar]
 
     SeoMeta:
       type: object
