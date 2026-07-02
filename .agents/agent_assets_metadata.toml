@@ -1,0 +1,32 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "qngB3hZrPBr7I1TDhVX7K"
+uri = "file://artifacts/archhive/public/hero-image.png"
+type = "image"
+title = "Architectural hero image"
+
+[[generated]]
+id = "yNkfgpsDJtzKI9XKQCb9w"
+uri = "file://artifacts/archhive/public/profile.png"
+type = "image"
+title = "Architect profile portrait"
+
+[[generated]]
+id = "bJYoKjlRwvjCJ0_Oypik0"
+uri = "file://artifacts/archhive/public/project-1.png"
+type = "image"
+title = "Minimalist museum interior"
+
+[[generated]]
+id = "Rtuqc-IfzQSJOAz2WpIKj"
+uri = "file://artifacts/archhive/public/project-2.png"
+type = "image"
+title = "Modern desert residence"
+
+[[generated]]
+id = "vcmWQLsRcsoJbLLbBC4nU"
+uri = "file://artifacts/archhive/public/project-3.png"
+type = "image"
+title = "Urban luxury apartment"

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "ArchHive"
+version = "1.0.0"
+id = "artifacts/archhive"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21134
+
+[services.development]
+run = "pnpm --filter @workspace/archhive run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/archhive", "run", "build" ]
+publicDir = "artifacts/archhive/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21134"
+BASE_PATH = "/"

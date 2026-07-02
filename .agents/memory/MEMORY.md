@@ -1,0 +1,2 @@
+- [OpenAPI param naming authority](openapi-param-naming.md) — always verify generated Zod param/body schema shapes before writing routes; don't assume REST conventions.
+- [Custom JWT admin auth pattern](custom-jwt-admin-auth.md) — reusable pattern for non-Replit-Auth admin panels using SESSION_SECRET + bcrypt + jsonwebtoken.

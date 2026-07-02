@@ -3,13 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ArchHive architect portfolio API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Admin authentication
+  - name: settings
+    description: Global site settings
+  - name: seo
+    description: Per-page SEO metadata
+  - name: services
+    description: Architecture services offered
+  - name: projects
+    description: Portfolio projects
+  - name: testimonials
+    description: Client testimonials
+  - name: contact
+    description: Contact form messages
+  - name: analytics
+    description: Visitor and project view analytics
+  - name: Storage
+    description: Object storage upload and serving endpoints.
 paths:
   /healthz:
     get:
@@ -24,6 +42,675 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change admin password (requires bearer token)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get global site settings
+      responses:
+        "200":
+          description: Site settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update global site settings (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /seo:
+    get:
+      operationId: listSeoMeta
+      tags: [seo]
+      summary: List SEO metadata for all pages
+      responses:
+        "200":
+          description: SEO metadata list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeoMeta"
+
+  /seo/{page}:
+    patch:
+      operationId: updateSeoMeta
+      tags: [seo]
+      summary: Update SEO metadata for a page (admin)
+      parameters:
+        - name: page
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeoMetaUpdate"
+      responses:
+        "200":
+          description: Updated SEO metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all services
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+    post:
+      operationId: createService
+      tags: [services]
+      summary: Create a service (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceInput"
+      responses:
+        "201":
+          description: Created service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /services/{id}:
+    patch:
+      operationId: updateService
+      tags: [services]
+      summary: Update a service (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceUpdate"
+      responses:
+        "200":
+          description: Updated service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteService
+      tags: [services]
+      summary: Delete a service (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List portfolio projects, optionally filtered by category
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectSummary"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a project (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /projects/featured:
+    get:
+      operationId: listFeaturedProjects
+      tags: [projects]
+      summary: List featured projects for the homepage
+      responses:
+        "200":
+          description: Featured projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectSummary"
+
+  /projects/{slug}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project by slug (increments view count)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /projects/by-id/{id}:
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /testimonials:
+    get:
+      operationId: listTestimonials
+      tags: [testimonials]
+      summary: List testimonials
+      responses:
+        "200":
+          description: List of testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+    post:
+      operationId: createTestimonial
+      tags: [testimonials]
+      summary: Create a testimonial (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestimonialInput"
+      responses:
+        "201":
+          description: Created testimonial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Testimonial"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /testimonials/{id}:
+    patch:
+      operationId: updateTestimonial
+      tags: [testimonials]
+      summary: Update a testimonial (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestimonialUpdate"
+      responses:
+        "200":
+          description: Updated testimonial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Testimonial"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteTestimonial
+      tags: [testimonials]
+      summary: Delete a testimonial (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /contact-messages:
+    get:
+      operationId: listContactMessages
+      tags: [contact]
+      summary: List contact messages (admin)
+      responses:
+        "200":
+          description: List of contact messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      operationId: createContactMessage
+      tags: [contact]
+      summary: Submit a contact form message (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactMessageInput"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactMessage"
+
+  /contact-messages/{id}:
+    patch:
+      operationId: updateContactMessage
+      tags: [contact]
+      summary: Mark a contact message as read/unread (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactMessageUpdate"
+      responses:
+        "200":
+          description: Updated message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactMessage"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteContactMessage
+      tags: [contact]
+      summary: Delete a contact message (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /analytics/pageview:
+    post:
+      operationId: trackPageview
+      tags: [analytics]
+      summary: Record a page view (public, fire-and-forget)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageviewInput"
+      responses:
+        "204":
+          description: Recorded
+
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Get analytics summary (admin)
+      responses:
+        "200":
+          description: Analytics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      description: |
+        Returns a presigned GCS URL for direct upload. The client sends JSON
+        metadata here, then uploads the file directly to the returned URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset from PUBLIC_OBJECT_SEARCH_PATHS
+      description: |
+        Unconditionally public — no authentication or ACL checks.
+        Searches PUBLIC_OBJECT_SEARCH_PATHS for the given file path.
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Relative file path within the public search paths.
+      responses:
+        "200":
+          description: Object content streamed with correct Content-Type.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: File not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to serve public object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an object entity from PRIVATE_OBJECT_DIR
+      description: |
+        Serves object entities uploaded via presigned URLs. These can optionally
+        be protected with authentication or ACL checks based on the use case.
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Object path within the private object dir (e.g. `uploads/some-uuid`).
+      responses:
+        "200":
+          description: Object content streamed with correct Content-Type.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to serve object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +721,644 @@ components:
       required:
         - status
 
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    StatusMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+
+    AuthSession:
+      type: object
+      required: [token, username]
+      properties:
+        token:
+          type: string
+        username:
+          type: string
+
+    ChangePasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+        newPassword:
+          type: string
+          minLength: 6
+
+    SocialLinks:
+      type: object
+      properties:
+        facebook:
+          type: ["string", "null"]
+        instagram:
+          type: ["string", "null"]
+        twitter:
+          type: ["string", "null"]
+        linkedin:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+
+    SiteSettings:
+      type: object
+      required:
+        - id
+        - logoUrl
+        - heroType
+        - heroImageUrl
+        - heroVideoUrl
+        - heroOverlayOpacity
+        - contactEmail
+        - contactPhone
+        - contactAddress
+        - whatsappNumber
+        - socialLinks
+        - gaTrackingId
+        - nameAr
+        - nameEn
+        - titleAr
+        - titleEn
+        - taglineAr
+        - taglineEn
+        - projectsCount
+        - yearsExperience
+        - clientsCount
+      properties:
+        id:
+          type: integer
+        logoUrl:
+          type: ["string", "null"]
+        heroType:
+          type: string
+          enum: [image, video]
+        heroImageUrl:
+          type: ["string", "null"]
+        heroVideoUrl:
+          type: ["string", "null"]
+        heroOverlayOpacity:
+          type: number
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactAddress:
+          type: ["string", "null"]
+        whatsappNumber:
+          type: ["string", "null"]
+        socialLinks:
+          $ref: "#/components/schemas/SocialLinks"
+        gaTrackingId:
+          type: ["string", "null"]
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        taglineAr:
+          type: string
+        taglineEn:
+          type: string
+        projectsCount:
+          type: integer
+        yearsExperience:
+          type: integer
+        clientsCount:
+          type: integer
+        aboutAr:
+          type: ["string", "null"]
+        aboutEn:
+          type: ["string", "null"]
+        philosophyAr:
+          type: ["string", "null"]
+        philosophyEn:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+
+    SiteSettingsUpdate:
+      type: object
+      properties:
+        logoUrl:
+          type: ["string", "null"]
+        heroType:
+          type: string
+          enum: [image, video]
+        heroImageUrl:
+          type: ["string", "null"]
+        heroVideoUrl:
+          type: ["string", "null"]
+        heroOverlayOpacity:
+          type: number
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactAddress:
+          type: ["string", "null"]
+        whatsappNumber:
+          type: ["string", "null"]
+        socialLinks:
+          $ref: "#/components/schemas/SocialLinks"
+        gaTrackingId:
+          type: ["string", "null"]
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        taglineAr:
+          type: string
+        taglineEn:
+          type: string
+        projectsCount:
+          type: integer
+        yearsExperience:
+          type: integer
+        clientsCount:
+          type: integer
+        aboutAr:
+          type: ["string", "null"]
+        aboutEn:
+          type: ["string", "null"]
+        philosophyAr:
+          type: ["string", "null"]
+        philosophyEn:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+
+    SeoMeta:
+      type: object
+      required: [page, titleAr, titleEn, descriptionAr, descriptionEn]
+      properties:
+        page:
+          type: string
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+
+    SeoMetaUpdate:
+      type: object
+      properties:
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+
+    Service:
+      type: object
+      required: [id, titleAr, titleEn, descriptionAr, descriptionEn, icon, sortOrder]
+      properties:
+        id:
+          type: integer
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+
+    ServiceInput:
+      type: object
+      required: [titleAr, titleEn, descriptionAr, descriptionEn, icon]
+      properties:
+        titleAr:
+          type: string
+          minLength: 1
+        titleEn:
+          type: string
+          minLength: 1
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+
+    ServiceUpdate:
+      type: object
+      properties:
+        titleAr:
+          type: string
+          minLength: 1
+        titleEn:
+          type: string
+          minLength: 1
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+
+    ProjectImage:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    ProjectSummary:
+      type: object
+      required:
+        - id
+        - slug
+        - titleAr
+        - titleEn
+        - category
+        - coverImageUrl
+        - featured
+        - viewCount
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        category:
+          type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        featured:
+          type: boolean
+        viewCount:
+          type: integer
+
+    Project:
+      type: object
+      required:
+        - id
+        - slug
+        - titleAr
+        - titleEn
+        - category
+        - coverImageUrl
+        - images
+        - beforeImages
+        - afterImages
+        - descriptionAr
+        - descriptionEn
+        - problemAr
+        - problemEn
+        - solutionAr
+        - solutionEn
+        - area
+        - location
+        - duration
+        - roleAr
+        - roleEn
+        - featured
+        - viewCount
+        - createdAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        category:
+          type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
+        beforeImages:
+          type: array
+          items:
+            type: string
+        afterImages:
+          type: array
+          items:
+            type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        problemAr:
+          type: string
+        problemEn:
+          type: string
+        solutionAr:
+          type: string
+        solutionEn:
+          type: string
+        area:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        duration:
+          type: ["string", "null"]
+        roleAr:
+          type: ["string", "null"]
+        roleEn:
+          type: ["string", "null"]
+        featured:
+          type: boolean
+        viewCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    ProjectInput:
+      type: object
+      required: [titleAr, titleEn, category, descriptionAr, descriptionEn]
+      properties:
+        slug:
+          type: string
+        titleAr:
+          type: string
+          minLength: 1
+        titleEn:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        coverImageUrl:
+          type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
+        beforeImages:
+          type: array
+          items:
+            type: string
+        afterImages:
+          type: array
+          items:
+            type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        problemAr:
+          type: string
+        problemEn:
+          type: string
+        solutionAr:
+          type: string
+        solutionEn:
+          type: string
+        area:
+          type: string
+        location:
+          type: string
+        duration:
+          type: string
+        roleAr:
+          type: string
+        roleEn:
+          type: string
+        featured:
+          type: boolean
+
+    ProjectUpdate:
+      type: object
+      properties:
+        slug:
+          type: string
+        titleAr:
+          type: string
+          minLength: 1
+        titleEn:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        coverImageUrl:
+          type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
+        beforeImages:
+          type: array
+          items:
+            type: string
+        afterImages:
+          type: array
+          items:
+            type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        problemAr:
+          type: string
+        problemEn:
+          type: string
+        solutionAr:
+          type: string
+        solutionEn:
+          type: string
+        area:
+          type: string
+        location:
+          type: string
+        duration:
+          type: string
+        roleAr:
+          type: string
+        roleEn:
+          type: string
+        featured:
+          type: boolean
+
+    Testimonial:
+      type: object
+      required: [id, name, textAr, textEn, avatarUrl, rating, sortOrder]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        textAr:
+          type: string
+        textEn:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        rating:
+          type: integer
+        sortOrder:
+          type: integer
+
+    TestimonialInput:
+      type: object
+      required: [name, textAr, textEn]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        textAr:
+          type: string
+        textEn:
+          type: string
+        avatarUrl:
+          type: string
+        rating:
+          type: integer
+        sortOrder:
+          type: integer
+
+    TestimonialUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        textAr:
+          type: string
+        textEn:
+          type: string
+        avatarUrl:
+          type: string
+        rating:
+          type: integer
+        sortOrder:
+          type: integer
+
+    ContactMessage:
+      type: object
+      required: [id, name, email, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    ContactMessageInput:
+      type: object
+      required: [name, email, message]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+
+    ContactMessageUpdate:
+      type: object
+      properties:
+        isRead:
+          type: boolean
+
+    PageviewInput:
+      type: object
+      required: [page]
+      properties:
+        page:
+          type: string
+        projectSlug:
+          type: string
+
+    AnalyticsSummary:
+      type: object
+      required: [totalPageviews, mostViewedProjects]
+      properties:
+        totalPageviews:
+          type: integer
+        mostViewedProjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectSummary"
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Original file name.
+        size:
+          type: integer
+          minimum: 1
+          description: File size in bytes.
+        contentType:
+          type: string
+          minLength: 1
+          description: MIME type of the file (e.g. `image/jpeg`).
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+          description: Presigned GCS URL for PUT upload.
+        objectPath:
+          type: string
+          description: Normalized object path (e.g. `/objects/uploads/uuid`). Store this in your database.
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
