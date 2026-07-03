@@ -810,6 +810,9 @@ components:
       properties:
         id:
           type: integer
+        defaultLanguage:
+          type: string
+          enum: [en, ar]
         logoUrl:
           type: ["string", "null"]
         heroType:
@@ -916,9 +919,6 @@ components:
           type: ["string", "null"]
         profileImageUrl:
           type: ["string", "null"]
-        defaultLanguage:
-          type: string
-          enum: [en, ar]
 
     SeoMeta:
       type: object

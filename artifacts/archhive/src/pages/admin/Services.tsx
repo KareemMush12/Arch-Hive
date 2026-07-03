@@ -1,6 +1,5 @@
 import { useListServices, useCreateService, useUpdateService, useDeleteService } from "@workspace/api-client-react";
 import AdminLayout from "./AdminLayout";
-import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 export default function AdminServices() {
   const { data: services, refetch } = useListServices();
@@ -16,49 +16,49 @@ export default function AdminServices() {
   const updateService = useUpdateService();
   const deleteService = useDeleteService();
   const { toast } = useToast();
-  const [editingService, setEditingService] = useState<any>(null);
+  const { t } = useAdminLanguage();
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const handleDelete = (id: number) => {
-    if (confirm("Are you sure you want to delete this service?")) {
+    if (confirm(t("Are you sure you want to delete this service?", "هل أنت متأكد من حذف هذه الخدمة؟"))) {
       deleteService.mutate({ id }, {
         onSuccess: () => {
-          toast({ title: "Service Deleted" });
+          toast({ title: t("Service Deleted", "تم حذف الخدمة") });
           refetch();
         }
       });
     }
   };
 
-  const ServiceFormFields = ({ register, errors }: any) => (
+  const ServiceFormFields = ({ register }: any) => (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Title (EN)</label>
+          <label className="text-sm font-medium">{t("Title (EN)", "العنوان (إنجليزي)")}</label>
           <Input {...register("titleEn", { required: true })} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Title (AR)</label>
+          <label className="text-sm font-medium">{t("Title (AR)", "العنوان (عربي)")}</label>
           <Input {...register("titleAr", { required: true })} dir="rtl" />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Description (EN)</label>
+          <label className="text-sm font-medium">{t("Description (EN)", "الوصف (إنجليزي)")}</label>
           <Textarea {...register("descriptionEn", { required: true })} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Description (AR)</label>
+          <label className="text-sm font-medium">{t("Description (AR)", "الوصف (عربي)")}</label>
           <Textarea {...register("descriptionAr", { required: true })} dir="rtl" />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Icon (Lucide name)</label>
+          <label className="text-sm font-medium">{t("Icon (Lucide name)", "الأيقونة (اسم Lucide)")}</label>
           <Input {...register("icon")} placeholder="e.g. building-2" />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Sort Order</label>
+          <label className="text-sm font-medium">{t("Sort Order", "ترتيب العرض")}</label>
           <Input type="number" {...register("sortOrder", { valueAsNumber: true })} />
         </div>
       </div>
@@ -66,17 +66,17 @@ export default function AdminServices() {
   );
 
   return (
-    <AdminLayout title="Services">
+    <AdminLayout title={{ en: "Services", ar: "الخدمات" }}>
       <div className="mb-8 flex justify-end">
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
             <Button className="flex items-center gap-2">
-              <Plus size={18} /> Add Service
+              <Plus size={18} /> {t("Add Service", "إضافة خدمة")}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Add New Service</DialogTitle>
+              <DialogTitle>{t("Add New Service", "إضافة خدمة جديدة")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={(e) => {
               e.preventDefault();
@@ -84,7 +84,7 @@ export default function AdminServices() {
               const data = Object.fromEntries(formData.entries());
               createService.mutate({ data: data as any }, {
                 onSuccess: () => {
-                  toast({ title: "Service Created" });
+                  toast({ title: t("Service Created", "تم إنشاء الخدمة") });
                   setIsAddOpen(false);
                   refetch();
                 }
@@ -92,7 +92,7 @@ export default function AdminServices() {
             }} className="space-y-6">
               <ServiceFormFields register={(name: string) => ({ name })} />
               <Button type="submit" disabled={createService.isPending} className="w-full">
-                {createService.isPending ? "Creating..." : "Create Service"}
+                {createService.isPending ? t("Creating...", "جاري الإنشاء...") : t("Create Service", "إنشاء الخدمة")}
               </Button>
             </form>
           </DialogContent>
@@ -120,7 +120,7 @@ export default function AdminServices() {
                     </DialogTrigger>
                     <DialogContent className="max-w-2xl">
                       <DialogHeader>
-                        <DialogTitle>Edit Service</DialogTitle>
+                        <DialogTitle>{t("Edit Service", "تعديل الخدمة")}</DialogTitle>
                       </DialogHeader>
                       <form onSubmit={(e) => {
                         e.preventDefault();
@@ -128,7 +128,7 @@ export default function AdminServices() {
                         const data = Object.fromEntries(formData.entries());
                         updateService.mutate({ id: service.id, data: data as any }, {
                           onSuccess: () => {
-                            toast({ title: "Service Updated" });
+                            toast({ title: t("Service Updated", "تم تحديث الخدمة") });
                             refetch();
                           }
                         });
@@ -136,37 +136,37 @@ export default function AdminServices() {
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <label className="text-sm font-medium">Title (EN)</label>
+                              <label className="text-sm font-medium">{t("Title (EN)", "العنوان (إنجليزي)")}</label>
                               <Input name="titleEn" defaultValue={service.titleEn} required />
                             </div>
                             <div className="space-y-2">
-                              <label className="text-sm font-medium">Title (AR)</label>
+                              <label className="text-sm font-medium">{t("Title (AR)", "العنوان (عربي)")}</label>
                               <Input name="titleAr" defaultValue={service.titleAr} required dir="rtl" />
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <label className="text-sm font-medium">Description (EN)</label>
+                              <label className="text-sm font-medium">{t("Description (EN)", "الوصف (إنجليزي)")}</label>
                               <Textarea name="descriptionEn" defaultValue={service.descriptionEn} required />
                             </div>
                             <div className="space-y-2">
-                              <label className="text-sm font-medium">Description (AR)</label>
+                              <label className="text-sm font-medium">{t("Description (AR)", "الوصف (عربي)")}</label>
                               <Textarea name="descriptionAr" defaultValue={service.descriptionAr} required dir="rtl" />
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <label className="text-sm font-medium">Icon (Lucide name)</label>
+                              <label className="text-sm font-medium">{t("Icon (Lucide name)", "الأيقونة (اسم Lucide)")}</label>
                               <Input name="icon" defaultValue={service.icon || ""} />
                             </div>
                             <div className="space-y-2">
-                              <label className="text-sm font-medium">Sort Order</label>
+                              <label className="text-sm font-medium">{t("Sort Order", "ترتيب العرض")}</label>
                               <Input type="number" name="sortOrder" defaultValue={service.sortOrder} />
                             </div>
                           </div>
                         </div>
                         <Button type="submit" disabled={updateService.isPending} className="w-full">
-                          {updateService.isPending ? "Updating..." : "Update Service"}
+                          {updateService.isPending ? t("Updating...", "جاري التحديث...") : t("Update Service", "تحديث الخدمة")}
                         </Button>
                       </form>
                     </DialogContent>

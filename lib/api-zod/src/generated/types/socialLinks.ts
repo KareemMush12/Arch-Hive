@@ -17,4 +17,6 @@ export interface SocialLinks {
   linkedin?: string | null;
   /** @nullable */
   whatsapp?: string | null;
+  /** @nullable */
+  behance?: string | null;
 }

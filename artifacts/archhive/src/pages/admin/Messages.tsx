@@ -6,12 +6,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Trash2, Mail, MailOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 export default function AdminMessages() {
   const { data: messages, refetch } = useListContactMessages();
   const updateMessage = useUpdateContactMessage();
   const deleteMessage = useDeleteContactMessage();
   const { toast } = useToast();
+  const { t } = useAdminLanguage();
 
   const handleToggleRead = (id: number, currentStatus: boolean) => {
     updateMessage.mutate({ id, data: { isRead: !currentStatus } }, {
@@ -20,10 +22,10 @@ export default function AdminMessages() {
   };
 
   const handleDelete = (id: number) => {
-    if (confirm("Delete this message?")) {
+    if (confirm(t("Delete this message?", "هل تريد حذف هذه الرسالة؟"))) {
       deleteMessage.mutate({ id }, {
         onSuccess: () => {
-          toast({ title: "Message Deleted" });
+          toast({ title: t("Message Deleted", "تم حذف الرسالة") });
           refetch();
         }
       });
@@ -31,7 +33,7 @@ export default function AdminMessages() {
   };
 
   return (
-    <AdminLayout title="Messages">
+    <AdminLayout title={{ en: "Messages", ar: "الرسائل" }}>
       <div className="space-y-4">
         {messages?.map((msg) => (
           <Card key={msg.id} className={cn("transition-colors", !msg.isRead && "bg-primary/5 border-primary/20")}>
@@ -56,7 +58,7 @@ export default function AdminMessages() {
                       size="sm" 
                       onClick={() => handleToggleRead(msg.id, msg.isRead)}
                     >
-                      {msg.isRead ? "Mark Unread" : "Mark Read"}
+                      {msg.isRead ? t("Mark Unread", "تمييز كغير مقروءة") : t("Mark Read", "تمييز كمقروءة")}
                     </Button>
                     <Button 
                       variant="ghost" 
@@ -69,14 +71,14 @@ export default function AdminMessages() {
                   </div>
                 </div>
               </div>
-              <p className="text-sm whitespace-pre-wrap pl-12 text-muted-foreground leading-relaxed">
+              <p className="text-sm whitespace-pre-wrap ps-12 text-muted-foreground leading-relaxed">
                 {msg.message}
               </p>
             </CardContent>
           </Card>
         ))}
         {!messages?.length && (
-          <div className="text-center py-12 text-muted-foreground">No messages found.</div>
+          <div className="text-center py-12 text-muted-foreground">{t("No messages found.", "لا توجد رسائل.")}</div>
         )}
       </div>
     </AdminLayout>

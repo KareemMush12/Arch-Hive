@@ -47,7 +47,17 @@ export interface SocialLinks {
   linkedin?: string | null;
   /** @nullable */
   whatsapp?: string | null;
+  /** @nullable */
+  behance?: string | null;
 }
+
+export type SiteSettingsDefaultLanguage = typeof SiteSettingsDefaultLanguage[keyof typeof SiteSettingsDefaultLanguage];
+
+
+export const SiteSettingsDefaultLanguage = {
+  en: 'en',
+  ar: 'ar',
+} as const;
 
 export type SiteSettingsHeroType = typeof SiteSettingsHeroType[keyof typeof SiteSettingsHeroType];
 
@@ -59,6 +69,7 @@ export const SiteSettingsHeroType = {
 
 export interface SiteSettings {
   id: number;
+  defaultLanguage: SiteSettingsDefaultLanguage;
   /** @nullable */
   logoUrl: string | null;
   heroType: SiteSettingsHeroType;

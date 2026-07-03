@@ -28,6 +28,7 @@ export * from './service';
 export * from './serviceInput';
 export * from './serviceUpdate';
 export * from './siteSettings';
+export * from './siteSettingsDefaultLanguage';
 export * from './siteSettingsHeroType';
 export * from './siteSettingsUpdate';
 export * from './siteSettingsUpdateHeroType';

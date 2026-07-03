@@ -100,42 +100,6 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-24 px-6 md:px-12 bg-background border-b border-border/50">
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center"
-        >
-          <motion.div variants={itemVariants}>
-            <div className="text-6xl font-serif mb-3">
-              <Counter value={settings?.projectsCount || 120} />+
-            </div>
-            <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">
-              {t("Completed Projects", "مشاريع مكتملة")}
-            </div>
-          </motion.div>
-          <motion.div variants={itemVariants}>
-            <div className="text-6xl font-serif mb-3">
-              <Counter value={settings?.yearsExperience || 15} />
-            </div>
-            <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">
-              {t("Years Experience", "سنوات الخبرة")}
-            </div>
-          </motion.div>
-          <motion.div variants={itemVariants}>
-            <div className="text-6xl font-serif mb-3">
-              <Counter value={settings?.clientsCount || 95} />%
-            </div>
-            <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">
-              {t("Client Satisfaction", "رضا العملاء")}
-            </div>
-          </motion.div>
-        </motion.div>
-      </section>
-
       {/* Featured Projects */}
       {featuredProjects && featuredProjects.length > 0 && (
         <section className="py-24 px-6 md:px-12 bg-muted/30">
@@ -208,6 +172,42 @@ export default function Home() {
             </div>
           </motion.div>
         </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-24 px-6 md:px-12 bg-background border-t border-border/50">
+        <motion.div 
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+          className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center"
+        >
+          <motion.div variants={itemVariants}>
+            <div className="text-6xl font-serif mb-3">
+              <Counter value={settings?.projectsCount || 120} />+
+            </div>
+            <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">
+              {t("Completed Projects", "مشاريع مكتملة")}
+            </div>
+          </motion.div>
+          <motion.div variants={itemVariants}>
+            <div className="text-6xl font-serif mb-3">
+              <Counter value={settings?.yearsExperience || 15} />
+            </div>
+            <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">
+              {t("Years Experience", "سنوات الخبرة")}
+            </div>
+          </motion.div>
+          <motion.div variants={itemVariants}>
+            <div className="text-6xl font-serif mb-3">
+              <Counter value={settings?.clientsCount || 95} />%
+            </div>
+            <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">
+              {t("Client Satisfaction", "رضا العملاء")}
+            </div>
+          </motion.div>
+        </motion.div>
       </section>
     </div>
   );

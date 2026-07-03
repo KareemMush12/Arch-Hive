@@ -8,10 +8,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Image as ImageIcon, Check, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Image as ImageIcon, X } from "lucide-react";
 import { useFileUpload } from "@/hooks/use-file-upload";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 export default function AdminProjects() {
   const { data: projects, refetch } = useListProjects({});
@@ -20,14 +20,15 @@ export default function AdminProjects() {
   const deleteProject = useDeleteProject();
   const { uploadFile, isPending: isUploading } = useFileUpload();
   const { toast } = useToast();
+  const { t } = useAdminLanguage();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<any>(null);
 
   const handleDelete = (id: number) => {
-    if (confirm("Delete this project?")) {
+    if (confirm(t("Delete this project?", "هل تريد حذف هذا المشروع؟"))) {
       deleteProject.mutate({ id }, {
         onSuccess: () => {
-          toast({ title: "Project Deleted" });
+          toast({ title: t("Project Deleted", "تم حذف المشروع") });
           refetch();
         }
       });
@@ -45,10 +46,10 @@ export default function AdminProjects() {
   };
 
   return (
-    <AdminLayout title="Projects Portfolio">
+    <AdminLayout title={{ en: "Projects Portfolio", ar: "معرض المشاريع" }}>
       <div className="mb-8 flex justify-end">
         <Button onClick={handleOpenAdd} className="flex items-center gap-2">
-          <Plus size={18} /> Add Project
+          <Plus size={18} /> {t("Add Project", "إضافة مشروع")}
         </Button>
       </div>
 
@@ -64,8 +65,8 @@ export default function AdminProjects() {
                 </div>
               )}
               {project.featured && (
-                <div className="absolute top-2 right-2 bg-primary text-primary-foreground text-[10px] uppercase font-bold px-2 py-1 rounded">
-                  Featured
+                <div className="absolute top-2 end-2 bg-primary text-primary-foreground text-[10px] uppercase font-bold px-2 py-1 rounded">
+                  {t("Featured", "مميز")}
                 </div>
               )}
             </div>
@@ -92,7 +93,7 @@ export default function AdminProjects() {
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingProject ? "Edit Project" : "Add New Project"}</DialogTitle>
+            <DialogTitle>{editingProject ? t("Edit Project", "تعديل المشروع") : t("Add New Project", "إضافة مشروع جديد")}</DialogTitle>
           </DialogHeader>
           <ProjectForm 
             project={editingProject} 
@@ -113,6 +114,7 @@ export default function AdminProjects() {
 
 function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting, mutate }: any) {
   const { toast } = useToast();
+  const { t } = useAdminLanguage();
   const [coverUrl, setCoverUrl] = useState(project?.coverImageUrl || "");
   const [gallery, setGallery] = useState<any[]>(project?.images || []);
   const [beforeImages, setBeforeImages] = useState<any[]>(project?.beforeImages || []);
@@ -138,10 +140,10 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
         beforeImages,
         afterImages
       });
-      toast({ title: project ? "Project Updated" : "Project Created" });
+      toast({ title: project ? t("Project Updated", "تم تحديث المشروع") : t("Project Created", "تم إنشاء المشروع") });
       onSuccess();
     } catch (err) {
-      toast({ title: "Operation failed", variant: "destructive" });
+      toast({ title: t("Operation failed", "فشلت العملية"), variant: "destructive" });
     }
   };
 
@@ -164,7 +166,7 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
         setAfterImages(newAfter);
       }
     } catch (err) {
-      toast({ title: "Upload failed", variant: "destructive" });
+      toast({ title: t("Upload failed", "فشل الرفع"), variant: "destructive" });
     }
   };
 
@@ -178,10 +180,10 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
               <TabsTrigger value="ar">العربية</TabsTrigger>
             </TabsList>
             <TabsContent value="en" className="space-y-4 pt-4">
-              <Input {...form.register("titleEn")} placeholder="Project Title" />
-              <Textarea {...form.register("descriptionEn")} placeholder="Description" rows={4} />
-              <Textarea {...form.register("problemEn")} placeholder="The Challenge" rows={3} />
-              <Textarea {...form.register("solutionEn")} placeholder="The Solution" rows={3} />
+              <Input {...form.register("titleEn")} placeholder={t("Project Title", "عنوان المشروع")} />
+              <Textarea {...form.register("descriptionEn")} placeholder={t("Description", "الوصف")} rows={4} />
+              <Textarea {...form.register("problemEn")} placeholder={t("The Challenge", "التحدي")} rows={3} />
+              <Textarea {...form.register("solutionEn")} placeholder={t("The Solution", "الحل")} rows={3} />
             </TabsContent>
             <TabsContent value="ar" className="space-y-4 pt-4" dir="rtl">
               <Input {...form.register("titleAr")} placeholder="عنوان المشروع" />
@@ -192,29 +194,29 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
           </Tabs>
 
           <div className="grid grid-cols-2 gap-4">
-            <Input {...form.register("category")} placeholder="Category (e.g. Residential)" />
-            <Input {...form.register("location")} placeholder="Location" />
-            <Input {...form.register("area")} placeholder="Area" />
-            <Input {...form.register("duration")} placeholder="Duration" />
-            <Input {...form.register("role")} placeholder="Role" />
-            <Input type="number" {...form.register("sortOrder", { valueAsNumber: true })} placeholder="Sort Order" />
+            <Input {...form.register("category")} placeholder={t("Category (e.g. Residential)", "التصنيف (مثال: سكني)")} />
+            <Input {...form.register("location")} placeholder={t("Location", "الموقع")} />
+            <Input {...form.register("area")} placeholder={t("Area", "المساحة")} />
+            <Input {...form.register("duration")} placeholder={t("Duration", "المدة")} />
+            <Input {...form.register("role")} placeholder={t("Role", "الدور")} />
+            <Input type="number" {...form.register("sortOrder", { valueAsNumber: true })} placeholder={t("Sort Order", "ترتيب العرض")} />
           </div>
 
           <div className="flex items-center gap-2">
             <input type="checkbox" {...form.register("featured")} id="featured" />
-            <label htmlFor="featured" className="text-sm font-medium">Featured Project</label>
+            <label htmlFor="featured" className="text-sm font-medium">{t("Featured Project", "مشروع مميز")}</label>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Cover Image</label>
+            <label className="text-sm font-medium">{t("Cover Image", "الصورة الرئيسية")}</label>
             {coverUrl && <img src={`/api/storage${coverUrl}`} className="aspect-video object-cover rounded" alt="" />}
             <Input type="file" onChange={(e) => handleUpload(e, "cover")} disabled={isUploading} accept="image/*" />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Gallery Images</label>
+            <label className="text-sm font-medium">{t("Gallery Images", "صور المعرض")}</label>
             <div className="grid grid-cols-3 gap-2 mb-2">
               {gallery.map((img, i) => (
                 <div key={i} className="aspect-square relative group">
@@ -222,7 +224,7 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
                   <button 
                     type="button" 
                     onClick={() => setGallery(gallery.filter((_, idx) => idx !== i))}
-                    className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100"
+                    className="absolute top-1 end-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100"
                   >
                     <X size={10} />
                   </button>
@@ -233,16 +235,16 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
           </div>
 
           <div className="space-y-4 pt-4 border-t">
-            <label className="text-sm font-medium">Before & After Comparisons</label>
+            <label className="text-sm font-medium">{t("Before & After Comparisons", "مقارنات قبل وبعد")}</label>
             {[0].map((idx) => (
               <div key={idx} className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs uppercase text-muted-foreground">Before {idx + 1}</label>
+                  <label className="text-xs uppercase text-muted-foreground">{t("Before", "قبل")} {idx + 1}</label>
                   {beforeImages[idx] && <img src={`/api/storage${beforeImages[idx].url}`} className="aspect-video object-cover rounded" alt="" />}
                   <Input type="file" onChange={(e) => handleUpload(e, "before", idx)} disabled={isUploading} accept="image/*" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs uppercase text-muted-foreground">After {idx + 1}</label>
+                  <label className="text-xs uppercase text-muted-foreground">{t("After", "بعد")} {idx + 1}</label>
                   {afterImages[idx] && <img src={`/api/storage${afterImages[idx].url}`} className="aspect-video object-cover rounded" alt="" />}
                   <Input type="file" onChange={(e) => handleUpload(e, "after", idx)} disabled={isUploading} accept="image/*" />
                 </div>
@@ -253,7 +255,7 @@ function ProjectForm({ project, onSuccess, uploadFile, isUploading, isSubmitting
       </div>
 
       <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || isUploading}>
-        {isSubmitting ? "Saving..." : project ? "Update Project" : "Create Project"}
+        {isSubmitting ? t("Saving...", "جاري الحفظ...") : project ? t("Update Project", "تحديث المشروع") : t("Create Project", "إنشاء المشروع")}
       </Button>
     </form>
   );

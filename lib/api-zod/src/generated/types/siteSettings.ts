@@ -5,11 +5,13 @@
  * ArchHive architect portfolio API
  * OpenAPI spec version: 0.1.0
  */
+import type { SiteSettingsDefaultLanguage } from './siteSettingsDefaultLanguage';
 import type { SiteSettingsHeroType } from './siteSettingsHeroType';
 import type { SocialLinks } from './socialLinks';
 
 export interface SiteSettings {
   id: number;
+  defaultLanguage: SiteSettingsDefaultLanguage;
   /** @nullable */
   logoUrl: string | null;
   heroType: SiteSettingsHeroType;

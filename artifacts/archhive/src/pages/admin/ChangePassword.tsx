@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const schema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -21,6 +22,7 @@ const schema = z.object({
 export default function AdminChangePassword() {
   const changePassword = useChangePassword();
   const { toast } = useToast();
+  const { t } = useAdminLanguage();
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
@@ -34,13 +36,13 @@ export default function AdminChangePassword() {
       } 
     }, {
       onSuccess: () => {
-        toast({ title: "Password Changed", description: "Your admin password has been updated." });
+        toast({ title: t("Password Changed", "تم تغيير كلمة المرور"), description: t("Your admin password has been updated.", "تم تحديث كلمة مرور المشرف الخاصة بك.") });
         form.reset();
       },
       onError: (err: any) => {
         toast({ 
-          title: "Change Failed", 
-          description: err.data?.error || "Failed to change password. Check your current password.", 
+          title: t("Change Failed", "فشل التغيير"), 
+          description: err.data?.error || t("Failed to change password. Check your current password.", "فشل تغيير كلمة المرور. تحقق من كلمة المرور الحالية."), 
           variant: "destructive" 
         });
       }
@@ -48,10 +50,10 @@ export default function AdminChangePassword() {
   };
 
   return (
-    <AdminLayout title="Security Settings">
+    <AdminLayout title={{ en: "Security Settings", ar: "إعدادات الأمان" }}>
       <Card className="max-w-md mx-auto">
         <CardHeader>
-          <CardTitle>Change Admin Password</CardTitle>
+          <CardTitle>{t("Change Admin Password", "تغيير كلمة مرور المشرف")}</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -61,7 +63,7 @@ export default function AdminChangePassword() {
                 name="currentPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Current Password</FormLabel>
+                    <FormLabel>{t("Current Password", "كلمة المرور الحالية")}</FormLabel>
                     <FormControl><Input type="password" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -72,7 +74,7 @@ export default function AdminChangePassword() {
                 name="newPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>New Password</FormLabel>
+                    <FormLabel>{t("New Password", "كلمة المرور الجديدة")}</FormLabel>
                     <FormControl><Input type="password" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -83,14 +85,14 @@ export default function AdminChangePassword() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirm New Password</FormLabel>
+                    <FormLabel>{t("Confirm New Password", "تأكيد كلمة المرور الجديدة")}</FormLabel>
                     <FormControl><Input type="password" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <Button type="submit" className="w-full" disabled={changePassword.isPending}>
-                {changePassword.isPending ? "Updating..." : "Update Password"}
+                {changePassword.isPending ? t("Updating...", "جاري التحديث...") : t("Update Password", "تحديث كلمة المرور")}
               </Button>
             </form>
           </Form>

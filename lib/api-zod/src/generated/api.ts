@@ -58,6 +58,7 @@ export const ChangePasswordResponse = zod.object({
  */
 export const GetSettingsResponse = zod.object({
   "id": zod.number(),
+  "defaultLanguage": zod.enum(['en', 'ar']),
   "logoUrl": zod.string().nullable(),
   "heroType": zod.enum(['image', 'video']),
   "heroImageUrl": zod.string().nullable(),
@@ -72,7 +73,8 @@ export const GetSettingsResponse = zod.object({
   "instagram": zod.string().nullish(),
   "twitter": zod.string().nullish(),
   "linkedin": zod.string().nullish(),
-  "whatsapp": zod.string().nullish()
+  "whatsapp": zod.string().nullish(),
+  "behance": zod.string().nullish()
 }),
   "gaTrackingId": zod.string().nullable(),
   "nameAr": zod.string(),
@@ -110,7 +112,8 @@ export const UpdateSettingsBody = zod.object({
   "instagram": zod.string().nullish(),
   "twitter": zod.string().nullish(),
   "linkedin": zod.string().nullish(),
-  "whatsapp": zod.string().nullish()
+  "whatsapp": zod.string().nullish(),
+  "behance": zod.string().nullish()
 }).optional(),
   "gaTrackingId": zod.string().nullish(),
   "nameAr": zod.string().optional(),
@@ -131,6 +134,7 @@ export const UpdateSettingsBody = zod.object({
 
 export const UpdateSettingsResponse = zod.object({
   "id": zod.number(),
+  "defaultLanguage": zod.enum(['en', 'ar']),
   "logoUrl": zod.string().nullable(),
   "heroType": zod.enum(['image', 'video']),
   "heroImageUrl": zod.string().nullable(),
@@ -145,7 +149,8 @@ export const UpdateSettingsResponse = zod.object({
   "instagram": zod.string().nullish(),
   "twitter": zod.string().nullish(),
   "linkedin": zod.string().nullish(),
-  "whatsapp": zod.string().nullish()
+  "whatsapp": zod.string().nullish(),
+  "behance": zod.string().nullish()
 }),
   "gaTrackingId": zod.string().nullable(),
   "nameAr": zod.string(),
