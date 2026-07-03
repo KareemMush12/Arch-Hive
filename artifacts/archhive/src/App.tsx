@@ -14,6 +14,7 @@ import { useGetSettings } from "@workspace/api-client-react";
 import { Moon, Sun } from "lucide-react";
 import { QueryCache, MutationCache } from "@tanstack/react-query";
 import { Footer } from "@/components/Footer";
+import { Logo } from "@/components/Logo";
 
 // Public Pages
 import Home from "@/pages/Home";
@@ -100,8 +101,12 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground transition-colors duration-300">
       <DefaultLanguageSync />
       <header className="p-6 md:px-12 flex justify-between items-center border-b border-border/50 sticky top-0 bg-background/80 backdrop-blur z-50">
-        <a href="/" className="font-serif text-2xl font-bold tracking-tighter uppercase cursor-pointer">
-          {settings ? (lang === 'en' ? settings.nameEn : settings.nameAr) : "ArchHive"}
+        <a
+          href="/"
+          className="flex items-center shrink-0 cursor-pointer text-foreground"
+          aria-label={settings ? (lang === "en" ? settings.nameEn : settings.nameAr) : "ArchHive"}
+        >
+          <Logo className="h-7 md:h-8 w-auto" />
         </a>
         <nav className="hidden md:flex gap-8 items-center text-sm font-medium tracking-wide">
           <a href="/" className="hover:text-muted-foreground transition-colors">{t("Home", "الرئيسية")}</a>
